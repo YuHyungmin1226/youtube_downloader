@@ -203,3 +203,5 @@ pot_provider/
 .DS_Store
 Thumbs.db
 desktop.ini 
+release/
+dist-build/

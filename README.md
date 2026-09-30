@@ -34,8 +34,8 @@ YouTube 영상 링크(URL)를 붙여넣으면 그 영상이 제공하는 **최�
 ## 🚀 빠른 시작
 
 ### 방법 1. 실행 파일 사용 (가장 간편함)
-1. `python build.py`로 만든 `release/YouTube_Downloader.exe`를 실행하거나, 함께 만들어지는 ZIP(`YouTube_Downloader_vYYYY.MM.DD_Windows.zip`)을 원하는 PC에 복사해 압축을 풉니다.
-2. `YouTube_Downloader.exe`를 실행합니다. Python 설치는 필요 없습니다.
+1. `python build.py`로 만든 `release\YouTube_Downloader-Setup-<버전>.exe`로 설치하거나, 설치 없이 쓰려면 `release\YouTube_Downloader\` 폴더 또는 함께 만들어지는 포터블 zip(`YouTube_Downloader-<버전>-portable-win-x64.zip`)을 원하는 PC에 복사해 압축을 풉니다.
+2. 설치했다면 바탕 화면·시작 메뉴의 "YouTube Downloader"를, 포터블이라면 `YouTube_Downloader\YouTube_Downloader.exe`를 실행합니다. Python 설치는 필요 없습니다.
 
 > `release/` 폴더는 빌드할 때 로컬에서 만들어지며 Git 저장소에는 포함되지 않습니다.
 
@@ -72,12 +72,16 @@ pip install -r requirements-build.txt
 python build.py
 ```
 
-- QuickJS(`bin/qjs.exe`), yt-dlp-ejs, FFmpeg(imageio-ffmpeg), 앱 아이콘이 하나의 `.exe` 안에 포함됩니다.
+- QuickJS(`bin/qjs.exe`), yt-dlp-ejs, FFmpeg(imageio-ffmpeg), 앱 아이콘이 실행 폴더 안에 포함됩니다.
 - 사용하지 않는 대용량 Qt 모듈(Qt3D, QtWebEngine 등)은 빼서 크기를 줄입니다.
-- 결과물은 `release/`에만 남고, 빌드 중 생기는 `build/`, `dist/`, `.spec` 파일은 성공·실패와 관계없이 자동 정리됩니다. 이전 이름의 exe나 예전 날짜 ZIP도 정리되어 `release/`에는 최신 결과물만 남습니다.
-- **산출물**
-  - `release/YouTube_Downloader.exe` (단일 실행 파일)
-  - `release/YouTube_Downloader_vYYYY.MM.DD_Windows.zip` (exe + README 배포용 압축)
+- Windows 빌드에는 [Inno Setup 6](https://jrsoftware.org/isinfo.php)이 필요합니다(`winget install JRSoftware.InnoSetup`).
+- 결과물은 `release/`에만 남고, 빌드 중 생기는 `dist-build/`(macOS/Linux는 `build/`, `dist/`, `.spec`)는 성공·실패와 관계없이 자동 정리됩니다. 빌드는 새 결과물(zip 내용·CRC 검사 포함)이 모두 확인된 뒤에만 `release\`를 바꾸고, `release\` 안의 파일이 사용 중이면 기존 결과물을 그대로 두고 실패(종료 코드 1)합니다.
+- **산출물 (Windows)**
+  - `release\YouTube_Downloader-Setup-<버전>.exe` (설치 파일 — 바탕 화면·시작 메뉴 바로 가기 생성, 관리자 권한 불필요)
+  - `release\YouTube_Downloader\YouTube_Downloader.exe` (설치 없이 바로 실행)
+  - `release\YouTube_Downloader-<버전>-portable-win-x64.zip` (위 실행 폴더를 묶은 포터블 zip, 풀면 `YouTube_Downloader\` 폴더)
+  - `<버전>`은 빌드한 날짜(`YYYY.MM.DD`)입니다.
+- **산출물 (macOS/Linux)**: `release/YouTube_Downloader(.app)`, `release/YouTube_Downloader_v<버전>_<OS>.zip`
 
 ---
 
@@ -112,7 +116,8 @@ python build.py
 ```
 youtube_downloader/
 ├── youtube_downloader.py   # 메인 애플리케이션 (GUI, 다운로드 엔진 단일 파일)
-├── build.py                # PyInstaller 빌드 및 릴리스 ZIP 생성 스크립트
+├── build.py                # 배포 빌드 스크립트 (앱별 설정)
+├── release_kit.py          # Windows 배포 빌드 공통 로직 (PyInstaller + Inno Setup)
 ├── run.bat                 # 원클릭 의존성 확인 및 실행기
 ├── requirements.txt        # 실행에 필요한 패키지
 ├── requirements-build.txt  # exe 빌드에 필요한 패키지 (requirements.txt 포함)
