@@ -179,6 +179,7 @@ WINDOWS_APP = release_kit.App(
     pyinstaller_args=common_pyinstaller_args(),
     extra_files=["README.md"],
     pre_build=_prepare_windows_build,
+    uninstall_delete=[r"{localappdata}\YouTubeDownloader\google_login"],  # 로그인 정보(전용 브라우저 프로필)
     # 시스템 기본 DLL 우선 탐색 (다른 Python 배포판의 DLL 이 섞이지 않게)
     env_prepend_path=[
         str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"),

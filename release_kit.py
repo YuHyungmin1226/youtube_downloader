@@ -60,6 +60,7 @@ class App:
     extra_files: Sequence[str] = ()  # 실행 폴더 맨 위에 복사할 문서 (root 기준, 없으면 건너뜀)
     extra_exes: Sequence[ExtraExe] = ()
     pre_build: Optional[Callable[[], None]] = None  # PyInstaller 실행 전 준비 (아이콘 생성, DLL 내려받기 등)
+    uninstall_delete: Sequence[str] = ()  # 제거할 때 함께 지울 사용자 폴더 (Inno Setup 경로, 예: {localappdata}\\앱\\폴더)
     env_prepend_path: Sequence[str] = ()  # PyInstaller 를 돌릴 때 PATH 앞에 붙일 폴더 (예: 시스템 DLL 을 먼저 찾게 함)
 
     @property
@@ -379,6 +380,8 @@ def _iss_text(app: App, portable: Path, out_dir: Path) -> str:
         f'Filename: "{{app}}\\{app.name}.exe"; Description: "{{cm:LaunchProgram,{app.display_name}}}"; Flags: nowait postinstall skipifsilent',
         "",
     ]
+    if app.uninstall_delete:
+        lines += ["[UninstallDelete]", *(f'Type: filesandordirs; Name: "{p}"' for p in app.uninstall_delete), ""]
     return "\n".join(lines)
 
 
